@@ -277,3 +277,12 @@ raus ← [A] [B] [C] ← rein
 - **Stack** = Tellerstapel, **Queue** = Kassenschlange
 - **Heap** = das Wie, **PriorityQueue** = das Was
 - **Suchbaum:** links < rechts, **Heap:** oben > unten
+
+</details>
+
+<details>
+<summary><b>Tag 4</b></summary>
+
+
+
+</details>

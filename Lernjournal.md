@@ -292,9 +292,7 @@ raus ← [A] [B] [C] ← rein
 
 # Entity-Relationship (Design von relationalen Datenbanken)
 
-### Was haben wir gemacht?
-
-Wir haben angeschaut, wie man eine relationale Datenbank plant. Dabei ging es um Redundanz und Anomalien, um Kardinalitäten und Beziehungstypen und darum, wie man ein ERD zeichnet (Zehnder- und Krähenfussnotation). Ausserdem haben wir Primär- und Fremdschlüssel bestimmt, Tabellenbeschreibungen erstellt und netzwerkförmige Beziehungen mit Zwischentabellen aufgelöst.
+Themen: Redundanz und Anomalien, Kardinalitäten und Beziehungstypen, ERD zeichnen (Zehnder- und Krähenfussnotation), Primär- und Fremdschlüssel, Tabellenbeschreibungen, Zwischentabellen für netzwerkförmige Beziehungen.
 
 ## Begriffe
 
@@ -305,454 +303,178 @@ Wir haben angeschaut, wie man eine relationale Datenbank plant. Dabei ging es um
 | Attributwert | einzelne Zelle | Jona |
 | Tupel / Datensatz | ganze Zeile | 4, Egger, Anna, 2003, 8645, Jona, St. Gallen |
 | Primärschlüssel (PK) | identifiziert jeden Datensatz eindeutig | P-Nr. |
-| Fremdschlüssel (FK) | zeigt auf den Primärschlüssel einer anderen Tabelle | PLZ in Personen |
+| Fremdschlüssel (FK) | zeigt auf den PK einer anderen Tabelle | PLZ in Personen |
 | Domäne | Datentyp / Wertebereich | VarChar, Integer |
 
-## Aufgabe: 8 Fragen zur Tabelle «Personen»
+**8 Fragen zur Tabelle «Personen»:** Personen = Entität · Kanton = Attribut · Jona = Attributwert · «4 Egger Anna 2003 8645 Jona St. Gallen» = Tupel · PK dieser Zeile = 4 · Domäne Vorname = VarChar · Jahrgang = Integer · P-Nr. = Integer.
 
-1. «Personen» ist eine **Entität**.
-2. «Kanton» ist ein **Attribut**.
-3. «Jona» ist ein **Attributwert**.
-4. Die Zeile «4 Egger Anna 2003 8645 Jona St. Gallen» ist ein **Tupel** (Datensatz).
-5. Der Primärschlüssel dieser Zeile ist **4** (P-Nr.).
-6. Die Domäne von «Vorname» (z. B. Susi) ist **String / VarChar**.
-7. Die Domäne von «Jahrgang» (z. B. 2004) ist **Integer**.
-8. Die Domäne von «P-Nr.» (z. B. 4) ist **Integer**.
+## Inkonsistenz und Redundanz
 
-## Frage: Inkonsistenz und Redundanz
-
-In der Tabelle kommen diese Probleme vor:
-
-- **Einfüge-Anomalie:** Die P-Nr. 2 kommt doppelt vor. Darum kann P-Nr. nicht Primärschlüssel sein. Ohne eindeutigen Primärschlüssel lassen sich keine sauberen neuen Einträge machen.
-- **Änderungs-Anomalie:** Susi Meier steht zweimal drin, einmal mit Wettingen und einmal mit Herrliberg. Man hat die Änderung nur an einer Stelle gemacht, jetzt widersprechen sich die Daten (Inkonsistenz).
-- **Lösch-Anomalie:** Löscht man Anna Egger, verschwindet auch der Ort Jona aus der Datenbank.
-- **Unklare Domäne:** Norbert Notter hat zwei PLZ und zwei Orte in einem Feld («8050, 8304»). Ein Feld darf aber nur einen Wert haben.
+- **Einfüge-Anomalie:** P-Nr. 2 kommt doppelt vor, kann also nicht PK sein. Ohne eindeutigen PK keine sauberen neuen Einträge.
+- **Änderungs-Anomalie:** Susi Meier steht mit Wettingen und Herrliberg drin. Die Änderung wurde nur an einer Stelle gemacht (Inkonsistenz).
+- **Lösch-Anomalie:** Löscht man Anna Egger, verschwindet auch der Ort Jona.
+- **Unklare Domäne:** Norbert Notter hat zwei PLZ in einem Feld («8050, 8304»). Ein Feld darf nur einen Wert haben.
 - **Redundanz:** «8050 Oerlikon Zürich» steht mehrmals da.
 
-**Verbesserung:** Man teilt die Daten auf zwei Tabellen auf, **Personen** (P-Nr., Name, Vorname, Jahrgang, PLZ) und **Wohnort** (PLZ, Ort, Kanton). Jeder Ort ist dann nur noch einmal gespeichert.
+**Verbesserung:** Zwei Tabellen, **Personen** (P-Nr., Name, Vorname, Jahrgang, PLZ) und **Wohnort** (PLZ, Ort, Kanton).
 
 ## Kardinalitäten
 
-| Zeichen | Bedeutung |
-|---|---|
-| 1 | genau eine Entsprechung |
-| c | keine oder genau eine Entsprechung |
-| m | eine oder mehrere Entsprechungen |
-| mc | keine, eine oder mehrere Entsprechungen |
+| Zehnder | Krähenfuss | Bedeutung |
+|---|---|---|
+| 1 | \|\| | genau eine Entsprechung |
+| c | o\| | keine oder genau eine |
+| m | \|< | eine oder mehrere |
+| mc | o< | keine, eine oder mehrere |
 
-So liest man es in der Zehnder-Notation: Die Kardinalität, die bei einer Entität steht, sagt, wie viele davon zu **einem** Element der anderen Seite gehören.
+Lesen (Zehnder): Die Kardinalität bei einer Entität sagt, wie viele davon zu **einem** Element der anderen Seite gehören.
+`Mutter 1 ──── m Kind`: Eine Mutter hat ein oder mehrere Kinder, jedes Kind hat genau eine Mutter.
 
-```
-Mutter 1 ─────────── m Kind
-```
-Eine Mutter hat ein oder mehrere Kinder (m). Jedes Kind hat genau eine Mutter (1).
+Zehnder verwenden wir im Skript, Krähenfuss die MySQL Workbench. Weitere Notationen: Chen, IDEF1X, Bachman, Min-Max/ISO, UML.
 
 ### Beziehungstypen
 
-| | 1 | c | m | mc |
-|---|---|---|---|---|
-| **1** | 1-1 | 1-c | 1-m | 1-mc |
-| **c** | c-1 | c-c | c-m | c-mc |
-| **m** | m-1 | m-c | m-m | m-mc |
-| **mc** | mc-1 | mc-c | mc-m | mc-mc |
+- **Hierarchisch:** Auf einer Seite steht 1 (1-c, 1-m, 1-mc und umgekehrt).
+- **Konditionell:** Auf einer Seite steht c, auf keiner 1 (c-c, c-m, c-mc, m-c, mc-c).
+- **Netzwerkförmig:** Auf beiden Seiten m oder mc (m-m, m-mc, mc-m, mc-mc). Nicht direkt umsetzbar → **Zwischentabelle**.
+- 1:1 behandeln wir noch nicht. Man kann die zwei Entitäten zu einer zusammenfassen.
 
-- **Hierarchisch:** Auf einer Seite steht 1 (1-c, 1-m, 1-mc, c-1, m-1, mc-1).
-- **Konditionell:** Auf einer Seite steht c, auf keiner Seite 1 (c-c, c-m, c-mc, m-c, mc-c).
-- **Netzwerkförmig:** Auf beiden Seiten steht m oder mc (m-m, m-mc, mc-m, mc-mc). Diese Beziehungen kann man in einer relationalen Datenbank **nicht direkt** umsetzen, man braucht eine **Zwischentabelle**.
+**ERM:** konzeptionell, netzwerkförmige Beziehungen noch **nicht aufgelöst**. **ERD:** grafisch, Zwischentabellen **eingezeichnet**.
 
-1:1-Beziehungen behandeln wir in diesem Modul noch nicht. Gibt es eine, kann man die zwei Entitäten zu einer zusammenfassen.
-
-### ERM oder ERD?
-
-- **ERM (ER-Modell):** konzeptionelle Beschreibung von Entitäten, Attributen und Beziehungen. Netzwerkförmige Beziehungen sind **noch nicht aufgelöst**, es gibt also noch keine Zwischentabellen.
-- **ERD (ER-Diagramm):** die grafische Darstellung. Netzwerkförmige Beziehungen sind **aufgelöst**, die Zwischentabellen sind eingezeichnet.
-
-### Beziehungstyp der ursprünglichen Aufgabe
-
-Es ist eine **mc:1-Beziehung**.
-
-```
-Personen mc ─────────── 1 Wohnort
-```
-- Eine Person wohnt an genau einem Wohnort (1).
-- An einem Wohnort wohnen keine, eine oder mehrere Personen (mc). In Steinhausen wohnt zum Beispiel niemand.
-
-Personen.PLZ ist der **Fremdschlüssel**, Wohnort.PLZ ist der **Primärschlüssel**.
+**Ursprüngliche Aufgabe:** `Personen mc ──── 1 Wohnort`. Eine Person wohnt an genau einem Ort, an einem Ort wohnen keine, eine oder mehrere Personen (z. B. niemand in Steinhausen). Personen.PLZ = FK, Wohnort.PLZ = PK.
 
 ## Aufgabe: Kardinalitäten
 
-| Nr. | Beziehung | Kardinalität | Begründung |
-|---|---|---|---|
-| 1 | Mutter : Kind | 1 : m | Eine Mutter hat mindestens ein Kind, ein Kind hat genau eine Mutter. |
-| 2 | CH-Frau : CH-Mann (verheiratet) | c : c | In der Schweiz hat man höchstens eine Ehepartnerin oder einen Ehepartner, man kann aber auch ledig sein. |
-| 3 | Dozent : Lernender | m : m | Ein Dozent unterrichtet mehrere Lernende, ein Lernender hat mehrere Dozenten. |
-| 4 | CH-Bundesrat : CH-Partei | mc : 1 | Ein Bundesrat gehört genau einer Partei an, eine Partei hat keinen, einen oder mehrere Bundesräte. |
-| 5 | Arzt : Fachgebiet | mc : m | Ein Arzt hat mindestens ein Fachgebiet, in einem Fachgebiet arbeiten keine, einer oder mehrere Ärzte. |
-| 6 | Person : Personalnummer | 1 : c | Eine Personalnummer gehört genau einer Person, eine Person hat höchstens eine (nur wenn sie angestellt ist). |
-| 7 | Fussballpartie : Schiedsrichter | mc : 1 | Eine Partie wird von genau einem Hauptschiedsrichter geleitet, ein Schiedsrichter leitet keine, eine oder mehrere Partien. |
-| 8 | Person : Telefonnummer (benutzt) | m : mc | Eine Person benutzt keine, eine oder mehrere Nummern, eine Nummer (z. B. Festnetz) wird von einer oder mehreren Personen benutzt. |
-| 9 | Fahrer : Fahrzeug (fährt) | mc : m | Ein Fahrer fährt ein oder mehrere Fahrzeuge, ein Fahrzeug wird von keinem, einem oder mehreren Fahrern gefahren. |
-| 10 | CH-Bürger : CH-Pass | 1 : c | Ein Pass gehört genau einem Bürger, ein Bürger hat keinen oder einen Pass. |
+| Nr. | Beziehung | Kard. | Netzw.? | Begründung |
+|---|---|---|---|---|
+| 1 | Mutter : Kind | 1 : m | nein | Mutter hat mind. ein Kind, Kind hat genau eine Mutter. |
+| 2 | CH-Frau : CH-Mann (verh.) | c : c | nein | Höchstens ein Ehepartner, man kann auch ledig sein. |
+| 3 | Dozent : Lernender | m : m | **ja** | Dozent hat mehrere Lernende, Lernender mehrere Dozenten. |
+| 4 | Bundesrat : Partei | mc : 1 | nein | Bundesrat in genau einer Partei, Partei hat 0..n Bundesräte. |
+| 5 | Arzt : Fachgebiet | mc : m | **ja** | Arzt hat mind. ein Fachgebiet, Fachgebiet hat 0..n Ärzte. |
+| 6 | Person : Personalnummer | 1 : c | nein | Nummer gehört genau einer Person, Person hat höchstens eine. |
+| 7 | Fussballpartie : Schiri | mc : 1 | nein | Partie hat genau einen Hauptschiri, Schiri leitet 0..n Partien. |
+| 8 | Person : Telefonnr. | m : mc | **ja** | Person benutzt 0..n Nummern, Nummer von 1..n Personen benutzt. |
+| 9 | Fahrer : Fahrzeug | mc : m | **ja** | Fahrer fährt 1..n Fahrzeuge, Fahrzeug von 0..n Fahrern gefahren. |
+| 10 | CH-Bürger : CH-Pass | 1 : c | nein | Pass gehört genau einem Bürger, Bürger hat 0 oder 1 Pass. |
 
-## Netzwerkförmige Beziehungen (mc:mc)
+## Netzwerkförmige Beziehungen auflösen
 
-mc:mc lässt sich in relationalen Datenbanken nicht direkt umsetzen. Eine Zwischentabelle macht daraus zwei Beziehungen: **1:mc** und **mc:1**.
-
-```
-Student mc ──── mc Professor
-
-Student 1 ──── mc StudentProfessor mc ──── 1 Professor
-```
-
-Die Zwischentabelle StudentProfessor hat die Spalten **S-ID** und **L-ID**. Beide sind Fremdschlüssel und bilden zusammen einen **zusammengesetzten Primärschlüssel**.
-
-### Wohnort-Problem bei Norbert Notter
-
-Norbert hat zwei Wohnorte. Damit wird aus Personen–Wohnort eine **mc:m**-Beziehung (jede Person hat mindestens einen Wohnort):
+Eine Zwischentabelle macht aus mc:mc zwei Beziehungen, **1:mc** und **mc:1**. Ihre zwei FK bilden zusammen einen **zusammengesetzten PK**.
 
 ```
-Personen mc ──── m Wohnort                         (ERM)
-
-Personen 1 ──── m PersonOrt mc ──── 1 Wohnort      (ERD)
+Student mc ──── mc Professor                                  (ERM)
+Student 1 ──── mc StudentProfessor mc ──── 1 Professor        (ERD)  PK: S-ID + L-ID
 ```
 
-| P-Nr. | PLZ |
-|---|---|
-| 1 | 8050 |
-| 2 | 5430 |
-| 3 | 8050 |
-| 4 | 8645 |
-| 5 | 8050 |
-| 5 | 8304 |
-
-Die PLZ fällt aus der Tabelle Personen weg. Die Zwischentabelle **PersonOrt** hat den zusammengesetzten Primärschlüssel (P-Nr., PLZ).
-
-## Aufgabe 1: Welche Beziehungen sind netzwerkförmig?
-
-| Beziehung | Typ | netzwerkförmig? |
-|---|---|---|
-| Mutter hat Kind | 1 : m | nein |
-| CH-Frau in Partnerschaft mit CH-Mann | c : c | nein |
-| **Dozent hat Lernende** | m : m | **ja** |
-| CH-Partei hat Bundesrat | 1 : mc | nein |
-| **Arzt hat Fachgebiet** | mc : m | **ja** |
-| Person hat Personalnummer | 1 : c | nein |
-| Schiedsrichter leitet Fussballspiel | 1 : mc | nein |
-| **Person benutzt Telefonnummer** | m : mc | **ja** |
-| **Fahrer benutzt Fahrzeug** | mc : m | **ja** |
-| CH-Bürger hat CH-Pass | 1 : c | nein |
-
-ERM mit Zwischentabellen:
-
+**Norbert Notter (zwei Wohnorte):** wird zu mc:m. Die PLZ fällt aus Personen weg.
 ```
-Dozent m ──── m Lernender
-Dozent 1 ──── m DozentLernender m ──── 1 Lernender
-DozentLernender: Dozent-ID (PK, FK), Lernender-ID (PK, FK)
+Personen mc ──── m Wohnort                                    (ERM)
+Personen 1 ──── m PersonOrt mc ──── 1 Wohnort                 (ERD)  PK: P-Nr. + PLZ
+```
+PersonOrt (P-Nr. → PLZ): 1→8050, 2→5430, 3→8050, 4→8645, 5→8050, 5→8304
 
-Arzt mc ──── m Fachgebiet
-Arzt 1 ──── m ArztFachgebiet mc ──── 1 Fachgebiet
-ArztFachgebiet: Arzt-ID (PK, FK), Fachgebiet-ID (PK, FK)
-
-Person m ──── mc Telefonnummer
-Person 1 ──── mc PersonTelefon m ──── 1 Telefonnummer
-PersonTelefon: P-Nr. (PK, FK), Tel-ID (PK, FK)
-
-Fahrer mc ──── m Fahrzeug
-Fahrer 1 ──── m FahrerFahrzeug mc ──── 1 Fahrzeug
-FahrerFahrzeug: Fahrer-ID (PK, FK), Fahrzeug-ID (PK, FK)
+**Aufgabe 1, aufgelöst:**
+```
+Dozent 1 ──── m DozentLernender m ──── 1 Lernender      PK: Dozent-ID + Lernender-ID
+Arzt 1 ──── m ArztFachgebiet mc ──── 1 Fachgebiet       PK: Arzt-ID + Fachgebiet-ID
+Person 1 ──── mc PersonTelefon m ──── 1 Telefonnummer   PK: P-Nr. + Tel-ID
+Fahrer 1 ──── m FahrerFahrzeug mc ──── 1 Fahrzeug       PK: Fahrer-ID + Fahrzeug-ID
 ```
 
-## Aufgabe 2: Weitere netzwerkförmige Beziehungen
-
-**Schüler : Fach (mc : m)**: Ein Schüler besucht mehrere Fächer, ein Fach wird von keinem, einem oder mehreren Schülern besucht.
+**Aufgabe 2, weitere Beispiele (alle mc : m):**
 ```
-ERM: Schüler mc ──── m Fach
-ERD: Schüler 1 ──── m SchülerFach mc ──── 1 Fach
-```
-
-**Film : Schauspieler (mc : m)**: In einem Film spielen mehrere Schauspieler, ein Schauspieler spielt in keinem, einem oder mehreren Filmen.
-```
-ERM: Film mc ──── m Schauspieler
-ERD: Film 1 ──── m Besetzung mc ──── 1 Schauspieler
-```
-
-**Bestellung : Produkt (mc : m)**: Eine Bestellung enthält mindestens ein Produkt, ein Produkt kommt in keiner, einer oder mehreren Bestellungen vor.
-```
-ERM: Bestellung mc ──── m Produkt
-ERD: Bestellung 1 ──── m Bestellposition mc ──── 1 Produkt
-Bestellposition: Bestell-ID (PK, FK), Produkt-ID (PK, FK), Menge
-```
-
-## ERD-Notationen: Zehnder und Krähenfuss
-
-| Zehnder | Krähenfuss | Bedeutung |
-|---|---|---|
-| 1 | \|\| | genau eins |
-| c | o\| | null oder eins |
-| m | \|< | eins oder mehrere |
-| mc | o< | null, eins oder mehrere |
-
-Zehnder verwenden wir im Skript, Krähenfuss verwendet die MySQL Workbench. Daneben gibt es weitere Notationen: Chen, IDEF1X, Bachman, Min-Max/ISO und UML.
-
-Personen–Wohnort in Krähenfussnotation:
-
-```mermaid
-erDiagram
-    WOHNORT ||--o{ PERSONEN : "wohnt in"
-```
-
-Mit Zwischentabelle:
-
-```mermaid
-erDiagram
-    PERSONEN ||--|{ PERSONORT : hat
-    WOHNORT ||--o{ PERSONORT : "ist Wohnort von"
+Schüler 1 ──── m SchülerFach mc ──── 1 Fach
+Film 1 ──── m Besetzung mc ──── 1 Schauspieler
+Bestellung 1 ──── m Bestellposition mc ──── 1 Produkt   (+ Menge)
 ```
 
 ## Tabellenbeschreibungen
 
-- **NOT NULL:** Das Feld darf nicht leer sein.
-- **UNIQUE:** Der Wert darf in der Spalte nur einmal vorkommen.
-- Ein Primärschlüssel ist immer NOT NULL und UNIQUE.
+**NOT NULL:** Feld darf nicht leer sein. **UNIQUE:** Wert nur einmal in der Spalte. Ein PK ist immer NOT NULL und UNIQUE.
+Kurzschreibweise unten: NN = NOT NULL, UQ = UNIQUE, (UQ)* = nur die Kombination ist UNIQUE.
 
-## Aufgabe: Buch : Autor (mc : 1)
+### Aufgabe: Buch mc ──── 1 Autor
 
-```
-Buch mc ──── 1 Autor
-```
-
-**Entität: Buch**
-
-| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
+| Attribut | Domäne | PK | FK | NN | UQ |
 |---|---|---|---|---|---|
-| Buch-ID | Integer | X | | X | X |
+| **Buch:** Buch-ID | Integer | X | | X | X |
 | ISBN | VarChar | | | X | X |
 | Titel | VarChar | | | X | |
-| Erscheinungsjahr | Integer | | | | |
-| Seitenzahl | Integer | | | | |
+| Erscheinungsjahr / Seitenzahl | Integer | | | | |
 | Autor-ID | Integer | | X | X | |
-
-**Entität: Autor**
-
-| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
-|---|---|---|---|---|---|
-| Autor-ID | Integer | X | | X | X |
-| Name | VarChar | | | X | |
-| Vorname | VarChar | | | X | |
+| **Autor:** Autor-ID | Integer | X | | X | X |
+| Name / Vorname | VarChar | | | X | |
 | Geburtsdatum | Date | | | | |
 | Nationalität | VarChar | | | | |
 
 ## Konklusion
 
-Mit einer relationalen Datenbank bekommt man eine saubere, konsistente und redundanzfreie Datenstruktur. Umsetzen kann man darin nur hierarchische und konditionelle Beziehungen. Netzwerkförmige Beziehungen muss man deshalb mit Zwischentabellen auflösen.
-
-Der Nachteil: Bei Abfragen wie «Welche Personen wohnen im Kanton Zürich?» müssen die Tabellen wieder zusammengeführt werden (Join). Bei grossen Datenmengen kostet das Leistung. Deshalb muss man je nach Problem entscheiden, ob eine relationale oder eine NoSQL-Datenbank besser passt.
+Relationale Datenbanken liefern eine saubere, konsistente, redundanzfreie Struktur. Direkt umsetzbar sind nur hierarchische und konditionelle Beziehungen, netzwerkförmige brauchen Zwischentabellen. Nachteil: Abfragen wie «Wer wohnt im Kanton Zürich?» brauchen Joins, das kostet bei grossen Datenmengen Leistung. Je nach Problem kann NoSQL besser passen.
 
 ## Aufgabe: Musiksammlung
-
-**Entitäten:** Musiktitel, Musikgruppe, Musikgenre
-
-**Beziehungen:**
-- Musiktitel mc ──── 1 Musikgruppe: Ein Titel wird von genau einer Gruppe gespielt, eine Gruppe hat keinen, einen oder mehrere Titel.
-- Musiktitel mc ──── 1 Musikgenre: Ein Titel gehört genau zu einem Genre, ein Genre hat keinen, einen oder mehrere Titel.
 
 ```
 Musikgruppe 1 ──── mc Musiktitel mc ──── 1 Musikgenre
 ```
+Ein Titel wird von genau einer Gruppe gespielt und gehört zu genau einem Genre. Gruppe und Genre haben je 0..n Titel.
+**Schlüssel:** ISRC ist weltweit eindeutig. Trotzdem eigene ID als PK, ISRC auf UNIQUE.
 
-```mermaid
-erDiagram
-    MUSIKGRUPPE ||--o{ MUSIKTITEL : spielt
-    MUSIKGENRE ||--o{ MUSIKTITEL : "gehört zu"
-```
-
-**Schlüssel:** Als Schlüssel kommt der ISRC-Code in Frage, weil er weltweit eindeutig ist. Ich nehme trotzdem eine eigene ID als Primärschlüssel und setze ISRC auf UNIQUE.
-
-**Entität: Musiktitel**
-
-| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
+| Attribut | Domäne | PK | FK | NN | UQ |
 |---|---|---|---|---|---|
-| Titel-ID | Integer | X | | X | X |
+| **Musiktitel:** Titel-ID | Integer | X | | X | X |
 | Name | VarChar | | | X | |
 | ISRC | VarChar(12) | | | X | X |
 | Dauer_Sek | Integer | | | X | |
 | Favorit | Boolean | | | X | |
-| Gruppe-ID | Integer | | X | X | |
-| Genre-ID | Integer | | X | X | |
+| Gruppe-ID / Genre-ID | Integer | | X | X | |
 
-**Entität: Musikgruppe**
+- **Musikgruppe:** Gruppe-ID (Integer, PK), Name (VarChar, NN, UQ)
+- **Musikgenre:** Genre-ID (Integer, PK), Bezeichnung (VarChar, NN, UQ)
 
-| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
-|---|---|---|---|---|---|
-| Gruppe-ID | Integer | X | | X | X |
-| Name | VarChar | | | X | X |
-
-**Entität: Musikgenre**
-
-| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
-|---|---|---|---|---|---|
-| Genre-ID | Integer | X | | X | X |
-| Bezeichnung | VarChar | | | X | X |
-
-### Zusatz für Lernturbos: Musiker statt Musikgruppe
-
-Ein Titel wird von einem oder mehreren Musikern gespielt (m), ein Musiker spielt keinen, einen oder mehrere Titel (mc). Das ist netzwerkförmig, also braucht es eine Zwischentabelle.
-
+**Lernturbo: Musiker statt Musikgruppe.** Ein Titel hat 1..n Musiker, ein Musiker spielt 0..n Titel → netzwerkförmig.
 ```
 ERM: Musiktitel mc ──── m Musiker
 ERD: Musiktitel 1 ──── m TitelMusiker mc ──── 1 Musiker
 ```
-
-```mermaid
-erDiagram
-    MUSIKTITEL ||--|{ TITELMUSIKER : "wird gespielt von"
-    MUSIKER ||--o{ TITELMUSIKER : spielt
-    MUSIKGENRE ||--o{ MUSIKTITEL : "gehört zu"
-```
-
-In der Tabelle Musiktitel fällt Gruppe-ID weg.
-
-**Entität: Musiker**
-
-| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
-|---|---|---|---|---|---|
-| Musiker-ID | Integer | X | | X | X |
-| Name | VarChar | | | X | |
-| Vorname | VarChar | | | X | |
-
-**Entität: TitelMusiker**
-
-| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
-|---|---|---|---|---|---|
-| Titel-ID | Integer | X | X | X | (X)* |
-| Musiker-ID | Integer | X | X | X | (X)* |
-
-\* Nur die Kombination aus Titel-ID und Musiker-ID muss UNIQUE sein.
+Gruppe-ID fällt in Musiktitel weg.
+- **Musiker:** Musiker-ID (Integer, PK), Name, Vorname (VarChar, NN)
+- **TitelMusiker:** Titel-ID + Musiker-ID (Integer, PK + FK, NN, (UQ)*)
 
 ## Aufgabe: Ticketservice Stadion «Letziturm»
 
-### Analyse: Offene Fragen an Herrn Felix Muster
+**Offene Fragen an Herrn Felix Muster:** Wie wird «städtisch» geprüft (PLZ oder Ausweis)? Gilt eine Saisonkarte für einen festen Platz? Wie viele Rollstuhlnischen pro Sektor, mit Nummer? Wie viele Plätze pro Reihe? Wie wird der Preis berechnet? Braucht es an der Abendkasse einen Kunden?
 
-- Wie wird «städtisch» geprüft? Über die PLZ des Wohnorts oder einen Ausweis?
-- Gilt eine Saisonkarte für einen festen Sitzplatz?
-- Wie viele Rollstuhlnischen gibt es pro Sektor, und haben sie auch eine Nummer?
-- Wie viele Sitzplätze hat eine Reihe? Daraus ergibt sich die Reihe.
-- Wie genau wird der Preis berechnet (Preiskategorie × Zuschlag für die Attraktivität)?
-- Braucht es beim Abendkassenverkauf einen Kunden?
-
-### Annahmen
-
-- Eine Rollstuhlnische ist ein Platz mit einer Nummer, zusätzlich mit dem Merkmal «Rollstuhl».
-- Der Ticketpreis ergibt sich aus der Preiskategorie des Platzes und dem Zuschlag des Spiels.
-- An der Abendkasse wird ohne Account verkauft, das Ticket hat dann keinen Kunden (Kunde-ID darf leer sein).
-- Eine Saisonkarte gilt für einen festen Platz während einer Saison.
+**Annahmen:** Rollstuhlnische = Platz mit Nummer und Merkmal «Rollstuhl». Preis = Preiskategorie des Platzes + Zuschlag des Spiels. Abendkasse ohne Account (Kunde-ID darf leer sein). Saisonkarte = fester Platz für eine Saison.
 
 ### Entitäten und Beziehungen
 
 ```
-Kunde       1 ──── mc Ticket          (Ticket gehört c Kunde → Abendkasse)
+Kunde       c ──── mc Ticket          (c, weil Abendkasse ohne Kunde)
 Spiel       1 ──── mc Ticket
 Sitzplatz   1 ──── mc Ticket
 Sektor      1 ──── m  Sitzplatz       (500 Plätze pro Sektor)
 Preiskat.   1 ──── mc Sitzplatz
-Mannschaft  1 ──── mc Spiel  (als Heim)
-Mannschaft  1 ──── mc Spiel  (als Gast)
+Mannschaft  1 ──── mc Spiel           (einmal als Heim, einmal als Gast)
 Schiri      1 ──── mc Spiel
 Kunde       1 ──── mc Saisonkarte
 Sitzplatz   1 ──── mc Saisonkarte
 ```
-
-Spiel–Sitzplatz ist eine netzwerkförmige Beziehung (mc:mc). Ein Spiel hat viele Plätze, und ein Platz wird für viele Spiele verkauft. Aufgelöst wird sie über die Zwischentabelle **Ticket**.
-
-```mermaid
-erDiagram
-    KUNDE |o--o{ TICKET : kauft
-    SPIEL ||--o{ TICKET : "für"
-    SITZPLATZ ||--o{ TICKET : "für"
-    SEKTOR ||--|{ SITZPLATZ : hat
-    PREISKATEGORIE ||--o{ SITZPLATZ : bestimmt
-    MANNSCHAFT ||--o{ SPIEL : "Heim"
-    MANNSCHAFT ||--o{ SPIEL : "Gast"
-    SCHIEDSRICHTER ||--o{ SPIEL : leitet
-    KUNDE ||--o{ SAISONKARTE : besitzt
-    SITZPLATZ ||--o{ SAISONKARTE : "für"
-```
+Spiel–Sitzplatz ist mc:mc und wird über die Zwischentabelle **Ticket** aufgelöst.
 
 ### Tabellenbeschreibungen
 
-**Entität: Kunde**
+- **Kunde:** Kunde-ID (Integer, PK) · Name, Vorname (VarChar, NN) · Geburtsdatum (Date, NN; Mindestalter 16) · E-Mail (VarChar, NN, UQ) · Passwort_Hash (VarChar, NN) · PLZ (Integer, NN) · Staedtisch, Gesperrt (Boolean, NN; «Gesperrt» für Renitente und Gewaltbereite)
+- **Sektor:** Sektor-ID (Char(1), A–D, PK) · Tribuene (VarChar, NN)
+- **Preiskategorie:** Kat-ID (Integer, PK) · Bezeichnung (VarChar, NN, UQ) · Grundpreis (Decimal, NN)
+- **Sitzplatz:** Platz-ID (Integer, PK) · Sektor-ID (Char(1), FK, NN, (UQ)*) · Nummer (Integer 1–500, NN, (UQ)*) · Reihe (Integer, NN) · Rollstuhl (Boolean, NN) · Kat-ID (Integer, FK, NN) — *Sektor + Nummer zusammen UNIQUE
+- **Mannschaft:** Mannschaft-ID (Integer, PK) · Name (VarChar, NN, UQ)
+- **Schiedsrichter:** Schiri-ID (Integer, PK) · Name, Vorname (VarChar, NN)
+- **Spiel:** Spiel-ID (Integer, PK) · Datum_Zeit (DateTime, NN) · Heim-ID, Gast-ID, Schiri-ID (Integer, FK, NN) · Zuschlag_Attraktivitaet (Decimal, NN)
 
-| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
-|---|---|---|---|---|---|
-| Kunde-ID | Integer | X | | X | X |
-| Name | VarChar | | | X | |
-| Vorname | VarChar | | | X | |
-| Geburtsdatum | Date | | | X | |
-| E-Mail | VarChar | | | X | X |
-| Passwort_Hash | VarChar | | | X | |
-| PLZ | Integer | | | X | |
-| Staedtisch | Boolean | | | X | |
-| Gesperrt | Boolean | | | X | |
+**Ticket** (Zwischentabelle Spiel ↔ Sitzplatz)
 
-Das Geburtsdatum braucht es, um das Mindestalter von 16 Jahren zu prüfen. Mit «Gesperrt» kann man Renitenten und Gewaltbereiten den Ticketkauf verweigern.
-
-**Entität: Sektor**
-
-| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
-|---|---|---|---|---|---|
-| Sektor-ID | Char(1) (A–D) | X | | X | X |
-| Tribuene | VarChar | | | X | |
-
-**Entität: Preiskategorie**
-
-| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
-|---|---|---|---|---|---|
-| Kat-ID | Integer | X | | X | X |
-| Bezeichnung | VarChar | | | X | X |
-| Grundpreis | Decimal | | | X | |
-
-**Entität: Sitzplatz**
-
-| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
-|---|---|---|---|---|---|
-| Platz-ID | Integer | X | | X | X |
-| Sektor-ID | Char(1) | | X | X | (X)* |
-| Nummer | Integer (1–500) | | | X | (X)* |
-| Reihe | Integer | | | X | |
-| Rollstuhl | Boolean | | | X | |
-| Kat-ID | Integer | | X | X | |
-
-\* Sektor-ID und Nummer sind zusammen UNIQUE, denn jeder Sektor nummeriert von 1 bis 500.
-
-**Entität: Mannschaft**
-
-| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
-|---|---|---|---|---|---|
-| Mannschaft-ID | Integer | X | | X | X |
-| Name | VarChar | | | X | X |
-
-**Entität: Schiedsrichter**
-
-| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
-|---|---|---|---|---|---|
-| Schiri-ID | Integer | X | | X | X |
-| Name | VarChar | | | X | |
-| Vorname | VarChar | | | X | |
-
-**Entität: Spiel**
-
-| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
-|---|---|---|---|---|---|
-| Spiel-ID | Integer | X | | X | X |
-| Datum_Zeit | DateTime | | | X | |
-| Heim-ID | Integer | | X | X | |
-| Gast-ID | Integer | | X | X | |
-| Schiri-ID | Integer | | X | X | |
-| Zuschlag_Attraktivitaet | Decimal | | | X | |
-
-**Entität: Ticket** (Zwischentabelle Spiel ↔ Sitzplatz)
-
-| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
+| Attribut | Domäne | PK | FK | NN | UQ |
 |---|---|---|---|---|---|
 | Ticket-ID | Integer | X | | X | X |
 | Spiel-ID | Integer | | X | X | (X)* |
@@ -762,18 +484,131 @@ Das Geburtsdatum braucht es, um das Mindestalter von 16 Jahren zu prüfen. Mit �
 | Verkaufsart | VarChar (Vorverkauf / Abendkasse) | | | X | |
 | Kaufdatum | DateTime | | | X | |
 
-\* Spiel-ID und Platz-ID sind zusammen UNIQUE, damit ein Platz pro Spiel nur einmal verkauft wird. Sektor, Reihe und Nummer, die auf dem Ticket stehen, kommen über Platz-ID aus der Tabelle Sitzplatz.
+\* Spiel + Platz zusammen UNIQUE, damit ein Platz pro Spiel nur einmal verkauft wird. Sektor, Reihe und Nummer kommen über Platz-ID aus Sitzplatz.
 
-**Entität: Saisonkarte**
+- **Saisonkarte:** Saisonkarte-ID (Integer, PK) · Kunde-ID (Integer, FK, NN) · Platz-ID (Integer, FK, NN, (UQ)*) · Saison (VarChar, z. B. 2026/27, NN, (UQ)*) · Preis (Decimal, NN) — *Platz + Saison zusammen UNIQUE
+</details>
+
+<details>
+<summary><b>Tag 6</b></summary>
+# Aufgabe 1: Landwirtschaft – Felder und Nutzpflanzen
+
+## Auftrag A: Datenbankdesign
+
+### 1. Entitäten
+
+- Feld
+- Nutzpflanze
+
+### 2. Attribute und Domänen
+
+**Feld**
+- FeldNr → Integer
+- Bezeichnung → VarChar
+- Flaeche_m2 → Decimal
+
+**Nutzpflanze**
+- PflanzenNr → Integer
+- Name → VarChar
+- Erntezeit → VarChar
+
+### 3. Schlüssel
+
+- Feld: **FeldNr**, weil sie eindeutig ist
+- Nutzpflanze: **PflanzenNr**, weil sie eindeutig ist
+
+### 4. Beziehung
+
+- Ein Feld hat **viele** Pflanzen.
+- Eine Pflanze wächst auf **vielen** Feldern.
+
+```
+ERM: Feld mc ──── mc Nutzpflanze
+```
+
+Steht auf beiden Seiten «viele», ist die Beziehung **netzwerkförmig**. Dafür braucht es die Zwischentabelle **Anbau**:
+
+```
+ERD: Feld 1 ──── mc Anbau mc ──── 1 Nutzpflanze
+```
+
+- Ein Feld hat 0 bis viele Anbau-Einträge (mc). Jeder Eintrag gehört zu genau 1 Feld.
+- Eine Pflanze hat 0 bis viele Anbau-Einträge (mc). Jeder Eintrag gehört zu genau 1 Pflanze.
+
+```mermaid
+erDiagram
+    FELD ||--o{ ANBAU : "wird bepflanzt"
+    NUTZPFLANZE ||--o{ ANBAU : "wird angebaut"
+```
+
+### 5. Tabellenbeschreibungen
+
+**Entität: Feld**
 
 | Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
 |---|---|---|---|---|---|
-| Saisonkarte-ID | Integer | X | | X | X |
-| Kunde-ID | Integer | | X | X | |
-| Platz-ID | Integer | | X | X | (X)* |
-| Saison | VarChar (z. B. 2026/27) | | | X | (X)* |
-| Preis | Decimal | | | X | |
+| FeldNr | Integer | X | | X | X |
+| Bezeichnung | VarChar | | | X | |
+| Flaeche_m2 | Decimal | | | X | |
 
-\* Platz-ID und Saison sind zusammen UNIQUE.
+**Entität: Nutzpflanze**
+
+| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
+|---|---|---|---|---|---|
+| PflanzenNr | Integer | X | | X | X |
+| Name | VarChar | | | X | |
+| Erntezeit | VarChar | | | | |
+
+**Entität: Anbau** (Zwischentabelle)
+
+| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
+|---|---|---|---|---|---|
+| FeldNr | Integer | X | X | X | (X)* |
+| PflanzenNr | Integer | X | X | X | (X)* |
+
+\* Nur die Kombination aus FeldNr und PflanzenNr muss UNIQUE sein.
+
+## Auftrag B: Aussaatdatum und angebaute Fläche
+
+**Frage:** Wohin kommen das Aussaatdatum und die angebaute Fläche?
+
+**Antwort:** In die Zwischentabelle **Anbau**.
+
+**Warum?** Diese Angaben gehören nicht nur zum Feld und nicht nur zur Pflanze. Sie beschreiben, *welche* Pflanze auf *welchem* Feld wächst, also die Verbindung zwischen beiden.
+
+**Entität: Anbau** (erweitert)
+
+| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
+|---|---|---|---|---|---|
+| FeldNr | Integer | X | X | X | (X)* |
+| PflanzenNr | Integer | X | X | X | (X)* |
+| Aussaatdatum | Date | | | X | |
+| Flaeche_m2 | Decimal | | | X | |
+
+\* Nur die Kombination aus FeldNr und PflanzenNr muss UNIQUE sein.
+
+```mermaid
+erDiagram
+    FELD ||--o{ ANBAU : "wird bepflanzt"
+    NUTZPFLANZE ||--o{ ANBAU : "wird angebaut"
+    FELD {
+        int FeldNr PK
+        varchar Bezeichnung
+        decimal Flaeche_m2
+    }
+    ANBAU {
+        int FeldNr PK, FK
+        int PflanzenNr PK, FK
+        date Aussaatdatum
+        decimal Flaeche_m2
+    }
+    NUTZPFLANZE {
+        int PflanzenNr PK
+        varchar Name
+        varchar Erntezeit
+    }
+```
+
+> **Merksatz:** Was zu beiden Seiten gehört, kommt in die Zwischentabelle.
 
 </details>

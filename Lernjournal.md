@@ -493,122 +493,65 @@ Spiel–Sitzplatz ist mc:mc und wird über die Zwischentabelle **Ticket** aufgel
 <summary><b>Tag 6</b></summary>
 # Aufgabe 1: Landwirtschaft – Felder und Nutzpflanzen
 
-## Auftrag A: Datenbankdesign
 
-### 1. Entitäten
+Feld mc --- mc Nutzpflanze
+Feld 1 --- mc Anbau mc --- 1 Nutzpflanze
 
-- Feld
-- Nutzpflanze
 
-### 2. Attribute und Domänen
+## Entität: Feld
 
-**Feld**
-- FeldNr → Integer
-- Bezeichnung → VarChar
-- Flaeche_m2 → Decimal
-
-**Nutzpflanze**
-- PflanzenNr → Integer
-- Name → VarChar
-- Erntezeit → VarChar
-
-### 3. Schlüssel
-
-- Feld: **FeldNr**, weil sie eindeutig ist
-- Nutzpflanze: **PflanzenNr**, weil sie eindeutig ist
-
-### 4. Beziehung
-
-- Ein Feld hat **viele** Pflanzen.
-- Eine Pflanze wächst auf **vielen** Feldern.
-
-```
-ERM: Feld mc ──── mc Nutzpflanze
-```
-
-Steht auf beiden Seiten «viele», ist die Beziehung **netzwerkförmig**. Dafür braucht es die Zwischentabelle **Anbau**:
-
-```
-ERD: Feld 1 ──── mc Anbau mc ──── 1 Nutzpflanze
-```
-
-- Ein Feld hat 0 bis viele Anbau-Einträge (mc). Jeder Eintrag gehört zu genau 1 Feld.
-- Eine Pflanze hat 0 bis viele Anbau-Einträge (mc). Jeder Eintrag gehört zu genau 1 Pflanze.
-
-```mermaid
-erDiagram
-    FELD ||--o{ ANBAU : "wird bepflanzt"
-    NUTZPFLANZE ||--o{ ANBAU : "wird angebaut"
-```
-
-### 5. Tabellenbeschreibungen
-
-**Entität: Feld**
-
-| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
+| Attribut | Domäne | Primärschlüssel | Fremdschlüssel | Not Null | Unique |
 |---|---|---|---|---|---|
-| FeldNr | Integer | X | | X | X |
+| FeldNr | Int | X | | X | X |
 | Bezeichnung | VarChar | | | X | |
 | Flaeche_m2 | Decimal | | | X | |
 
-**Entität: Nutzpflanze**
+## Entität: Nutzpflanze
 
-| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
+| Attribut | Domäne | Primärschlüssel | Fremdschlüssel | Not Null | Unique |
 |---|---|---|---|---|---|
-| PflanzenNr | Integer | X | | X | X |
+| PflanzenNr | Int | X | | X | X |
 | Name | VarChar | | | X | |
 | Erntezeit | VarChar | | | | |
 
-**Entität: Anbau** (Zwischentabelle)
+## Entität: Anbau (Zwischentabelle)
 
-| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
+| Attribut | Domäne | Primärschlüssel | Fremdschlüssel | Not Null | Unique |
 |---|---|---|---|---|---|
-| FeldNr | Integer | X | X | X | (X)* |
-| PflanzenNr | Integer | X | X | X | (X)* |
-
-\* Nur die Kombination aus FeldNr und PflanzenNr muss UNIQUE sein.
-
-## Auftrag B: Aussaatdatum und angebaute Fläche
-
-**Frage:** Wohin kommen das Aussaatdatum und die angebaute Fläche?
-
-**Antwort:** In die Zwischentabelle **Anbau**.
-
-**Warum?** Diese Angaben gehören nicht nur zum Feld und nicht nur zur Pflanze. Sie beschreiben, *welche* Pflanze auf *welchem* Feld wächst, also die Verbindung zwischen beiden.
-
-**Entität: Anbau** (erweitert)
-
-| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
-|---|---|---|---|---|---|
-| FeldNr | Integer | X | X | X | (X)* |
-| PflanzenNr | Integer | X | X | X | (X)* |
+| FeldNr | Int | X | X | X | (X)* |
+| PflanzenNr | Int | X | X | X | (X)* |
 | Aussaatdatum | Date | | | X | |
 | Flaeche_m2 | Decimal | | | X | |
 
-\* Nur die Kombination aus FeldNr und PflanzenNr muss UNIQUE sein.
 
-```mermaid
-erDiagram
-    FELD ||--o{ ANBAU : "wird bepflanzt"
-    NUTZPFLANZE ||--o{ ANBAU : "wird angebaut"
-    FELD {
-        int FeldNr PK
-        varchar Bezeichnung
-        decimal Flaeche_m2
-    }
-    ANBAU {
-        int FeldNr PK, FK
-        int PflanzenNr PK, FK
-        date Aussaatdatum
-        decimal Flaeche_m2
-    }
-    NUTZPFLANZE {
-        int PflanzenNr PK
-        varchar Name
-        varchar Erntezeit
-    }
-```
+# Autrag 2
+ERD: Musikgruppe 1 --- mc Musiktitel mc --- 1 Musikgenre
 
-> **Merksatz:** Was zu beiden Seiten gehört, kommt in die Zwischentabelle.
+## Musiktitel
 
+| Attribut | Eigenschaften |
+|---|---|
+| Titel-ID | Int, PK, NN, UNIQUE |
+| Name | VarChar, NN |
+| ISRC | VarChar(12), NN, UNIQUE |
+| Dauer_Sek | Int, NN |
+| Favorit | Boolean, NN |
+| Gruppe-ID | Int, FK, NN |
+| Genre-ID | Int, FK, NN |
+
+## Musikgruppe
+
+| Attribut | Eigenschaften |
+|---|---|
+| Gruppe-ID | Int, PK, NN, UNIQUE |
+| Name | VarChar, NN, UNIQUE |
+
+## Musikgenre
+
+| Attribut | Eigenschaften |
+|---|---|
+| Genre-ID | Int, PK, NN, UNIQUE |
+| Bezeichnung | VarChar, NN, UNIQUE |
+
+PK = Primärschlüssel · FK = Fremdschlüssel · NN = Not Null
 </details>

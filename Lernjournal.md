@@ -491,12 +491,9 @@ Spiel–Sitzplatz ist mc:mc und wird über die Zwischentabelle **Ticket** aufgel
 
 <details>
 <summary><b>Tag 6</b></summary>
-# Aufgabe 1: Landwirtschaft – Felder und Nutzpflanzen
 
-
-Feld mc --- mc Nutzpflanze
+# Aufgabe 1
 Feld 1 --- mc Anbau mc --- 1 Nutzpflanze
-
 
 ## Entität: Feld
 
@@ -518,8 +515,8 @@ Feld 1 --- mc Anbau mc --- 1 Nutzpflanze
 
 | Attribut | Domäne | Primärschlüssel | Fremdschlüssel | Not Null | Unique |
 |---|---|---|---|---|---|
-| FeldNr | Int | X | X | X | (X)* |
-| PflanzenNr | Int | X | X | X | (X)* |
+| FeldNr | Int | X | X | X | X |
+| PflanzenNr | Int | X | X | X | X |
 | Aussaatdatum | Date | | | X | |
 | Flaeche_m2 | Decimal | | | X | |
 
@@ -553,5 +550,32 @@ ERD: Musikgruppe 1 --- mc Musiktitel mc --- 1 Musikgenre
 | Genre-ID | Int, PK, NN, UNIQUE |
 | Bezeichnung | VarChar, NN, UNIQUE |
 
-PK = Primärschlüssel · FK = Fremdschlüssel · NN = Not Null
+# Auftag 3
+Ententitäten: Lastwagen, Gefahrgut, Fahrzeugdepo
+
+Fahrzeugdepot 1 ──── mc Lastwagen mc ──── mc Gefahrgut
+**Entität: Fahrzeugdepot**
+
+| Attribut | Domäne | Primärschlüssel | Fremdschlüssel | Not Null | Unique |
+|---|---|---|---|---|---|
+| DepotNr | Int | X | | X | X |
+| Standort | VarChar | | | X | |
+| MaxAnzahlLastwagen | Int | | | X | |
+
+**Entität: Lastwagen**
+
+| Attribut | Domäne | Primärschlüssel | Fremdschlüssel | Not Null | Unique |
+|---|---|---|---|---|---|
+| Kontrollschild | VarChar | X | | X | X |
+| Marke | VarChar | | | X | |
+| MaxNutzlast | Int | | | X | |
+| DepotNr | Int | | X | X | |
+
+**Entität: Gefahrgut**
+
+| Attribut | Domäne | Primärschlüssel | Fremdschlüssel | Not Null | Unique |
+|---|---|---|---|---|---|
+| UN-Nummer | VarChar | X | | X | X |
+| Bezeichnung | VarChar | | | X | |
+| Gefahrgutklasse | VarChar | | | X | |
 </details>
